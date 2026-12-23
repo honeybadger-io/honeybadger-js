@@ -81,6 +81,21 @@ export async function uploadSourcemap (
 }
 
 /**
+ * Joins `assetsUrl` and the minified file name.
+ * Values that are not parseable absolute URLs (e.g. `*\/assets` or `http*://example.com/assets`,
+ * which are valid Honeybadger wildcard patterns) are joined as plain strings.
+ */
+function buildMinifiedUrl(assetsUrl: string, jsFilename: string): string {
+  try {
+    const url = new URL(assetsUrl)
+    url.pathname = path.join(url.pathname, jsFilename)
+    return url.href
+  } catch {
+    return `${assetsUrl.replace(/\/+$/, '')}/${jsFilename.replace(/^\/+/, '')}`
+  }
+}
+
+/**
  * Builds the form data for the sourcemap API call
  */
 export async function buildBodyForSourcemapUpload(
@@ -89,9 +104,7 @@ export async function buildBodyForSourcemapUpload(
 ): Promise<FormData> {
   const form = new FormData()
 
-  const url = new URL(hbOptions.assetsUrl)
-  url.pathname = path.join(url.pathname, sourcemapData.jsFilename)
-  const minifiedUrl = url.href
+  const minifiedUrl = buildMinifiedUrl(hbOptions.assetsUrl, sourcemapData.jsFilename)
 
   form.append('api_key', hbOptions.apiKey)
   form.append('minified_url', minifiedUrl)
