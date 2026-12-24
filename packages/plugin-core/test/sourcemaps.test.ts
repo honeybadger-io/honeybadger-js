@@ -289,6 +289,19 @@ describe('sourcemaps', () => {
       }) 
     })
 
+    for (const [assetsUrl, expected] of [
+      ['*/assets', '*/assets/index.js'],
+      ['*://foo.bar/assets/', '*://foo.bar/assets/index.js'],
+      ['http*://foo.bar/assets', 'http*://foo.bar/assets/index.js'],
+      ['https://*.foo.bar/assets', 'https://*.foo.bar/assets/index.js'],
+    ]) {
+      it(`should support wildcard assetsUrl ${assetsUrl}`, async () => {
+        const result = await sourcemaps.buildBodyForSourcemapUpload(testData, { ...hbOptions, assetsUrl })
+        const pattern = new RegExp(`name="minified_url"\\s*${expected.replace(/[*.]/g, '\\$&')}\\s`)
+        expect(result.getBuffer().toString().match(pattern)).to.have.length(1)
+      })
+    }
+
     it('should support assetsUrl with path', async () => {
       const result = await sourcemaps.buildBodyForSourcemapUpload(testData, { ...hbOptions, assetsUrl: 'https://foo.bar/_next' })
 
