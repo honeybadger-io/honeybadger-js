@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.4.6](https://github.com/honeybadger-io/honeybadger-js/compare/@honeybadger-io/plugin-core@1.4.5...@honeybadger-io/plugin-core@1.4.6) (2026-12-24)
+
+
+### Bug Fixes
+
+* **plugin-core:** support wildcard assetsUrl values that are not parseable URLs ([#1719](https://github.com/honeybadger-io/honeybadger-js/issues/1719)) ([258a6c1](https://github.com/honeybadger-io/honeybadger-js/commit/258a6c18637d368835ced880ec6e1f11240f9bfa))
+
+
+
+
+
 ## [1.4.5](https://github.com/honeybadger-io/honeybadger-js/compare/@honeybadger-io/plugin-core@1.4.4...@honeybadger-io/plugin-core@1.4.5) (2026-11-12)
 
 

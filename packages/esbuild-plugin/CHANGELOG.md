@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.3.17](https://github.com/honeybadger-io/honeybadger-js/compare/@honeybadger-io/esbuild-plugin@1.3.16...@honeybadger-io/esbuild-plugin@1.3.17) (2026-12-24)
+
+**Note:** Version bump only for package @honeybadger-io/esbuild-plugin
+
+
+
+
+
 ## [1.3.16](https://github.com/honeybadger-io/honeybadger-js/compare/@honeybadger-io/esbuild-plugin@1.3.15...@honeybadger-io/esbuild-plugin@1.3.16) (2026-11-21)
 
 **Note:** Version bump only for package @honeybadger-io/esbuild-plugin
