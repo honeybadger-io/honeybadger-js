@@ -74,6 +74,7 @@ jobs:
       # The root `prepare` script builds every package, which is what produces
       # packages/js/dist/browser for the CDN upload.
       - name: Install Deps
+        id: install
         run: pnpm install --frozen-lockfile
 
       - name: Git Config
@@ -120,6 +121,21 @@ jobs:
           HONEYBADGER_JS_S3_BUCKET: ${{ secrets.HONEYBADGER_JS_S3_BUCKET }}
           HONEYBADGER_DISTRIBUTION_ID: ${{ secrets.HONEYBADGER_DISTRIBUTION_ID }}
           BUNNY_API_KEY: ${{ secrets.BUNNY_API_KEY }}
+
+      # Separate from the postpublish script so that a problem here can't stop lerna from
+      # publishing the remaining packages. It also runs after a failed publish, because the
+      # packages/js files may already be on the CDN (e.g. a later package failed, or a `cdn`
+      # rebuild differs from the published files).
+      - name: Publish SRI Hashes
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: packages/js
+        run: ./scripts/publish-sri.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: "us-east-1"
+          HONEYBADGER_JS_S3_BUCKET: ${{ secrets.HONEYBADGER_JS_S3_BUCKET }}
 
       - name: Summary
         if: always()

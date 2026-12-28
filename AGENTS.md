@@ -175,6 +175,8 @@ From the root: `pnpm run build` runs `lerna run build --stream` and respects TS 
   - `npm` — skips CI and runs `lerna publish from-package` against whatever versions are already in `master`. Fallback for when the `full` run fails at the NPM publish step.
   - `cdn` — skips CI and re-runs `packages/js` `postpublish` (S3/CloudFront upload + Bunny purge). Fallback for when only the CDN upload fails.
 
+  Every mode ends with `packages/js/scripts/publish-sri.sh`, which adds the SRI hashes of the published browser files to the `@honeybadger-io/js` GitHub release notes.
+
   The mode branching is per-step (`if: env.MODE == '...'`) since the checkout/pnpm/Node/install prelude is shared. The `publish` job needs `if: ${{ !failure() && !cancelled() }}` so it still runs when the `ci` job is skipped.
 
 All workflows use `pnpm/action-setup` (version from `packageManager`) and `actions/setup-node` with `cache: 'pnpm'`.
@@ -192,10 +194,10 @@ NPM Trusted Publishing is configured **per-package** (12 public packages) and bi
      - Commits `chore(release): publish [skip ci]` and tags.
      - Publishes to npm with Trusted Publishing.
      - Creates a GitHub Release.
-  3. `@honeybadger-io/js` has a `postpublish` script (`scripts/release-cdn.sh`) that uploads the browser bundle to S3/CloudFront and purges Bunny.
+  3. `@honeybadger-io/js` has a `postpublish` script (`scripts/release-cdn.sh`) that uploads the browser bundle to S3/CloudFront and purges Bunny. It replaces the floating `/vX.Y/` files and also uploads to an exact-version path (`/vX.Y.Z/`). **Never overwrite or delete files at an exact-version path**: users pin them with SRI hashes.
 - Brand-new packages cannot use Trusted Publishing on their first release. Procedure:
   1. Let the workflow fail at the npm publish step (changelog + GitHub release still succeed).
-  2. Locally: `npm login`, then `lerna publish from-package --yes --loglevel silly`.
+  2. Locally: `npm login`, then `lerna publish from-package --yes --loglevel silly`. If that publishes `@honeybadger-io/js`, also run `./scripts/publish-sri.sh` from `packages/js`.
   3. Configure Trusted Publishing for the new package on npm.
 
 ## Working in this repo as an agent
