@@ -11,28 +11,9 @@ Universal JavaScript library for integrating apps with the :zap: [Honeybadger Er
 
 For comprehensive documentation and support, [check out our documentation site](http://docs.honeybadger.io/lib/javascript/index.html).
 
-## Pinning the CDN script with Subresource Integrity (SRI)
+## Subresource Integrity (SRI)
 
-Each release publishes its browser files to two paths on *js.honeybadger.io*:
-
-| Path | Changes? |
-| --- | --- |
-| `/vX.Y/honeybadger.min.js` | Yes. Every patch release replaces these files, so don't use an `integrity` hash with this path. |
-| `/vX.Y.Z/honeybadger.min.js` | Never. Safe to pin with an `integrity` hash. |
-
-Pin only releases whose [release notes](https://github.com/honeybadger-io/honeybadger-js/releases?q=%22%40honeybadger-io%2Fjs%22) have a **Subresource Integrity (SRI)** section; older releases have no exact-version path. Copy the URL and hash from that section:
-
-```html
-<script
-  src="https://js.honeybadger.io/vX.Y.Z/honeybadger.min.js"
-  integrity="sha384-HASH_FROM_THE_RELEASE_NOTES"
-  crossorigin="anonymous"></script>
-```
-
-> [!IMPORTANT]
-> Browsers check `integrity` on a script from another origin only when the response has an `Access-Control-Allow-Origin` header. Without that header, the browser **blocks the script** and Honeybadger doesn't load. *js.honeybadger.io* does not send the header on every response yet, so don't use `integrity` or `crossorigin` in production until it does.
-
-A pinned script doesn't receive patch releases. To upgrade, change the version and the hash together.
+The [release notes](https://github.com/honeybadger-io/honeybadger-js/releases?q=%22%40honeybadger-io%2Fjs%22) list exact-version *js.honeybadger.io* URLs and their SRI hashes. Don't use them with `integrity` in production yet: browsers block the script unless the CDN sends an `Access-Control-Allow-Origin` header, and it doesn't on every response. See [docs#958](https://github.com/honeybadger-io/docs/issues/958) for usage and status.
 
 ## Development
 
