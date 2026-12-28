@@ -11,6 +11,10 @@ Universal JavaScript library for integrating apps with the :zap: [Honeybadger Er
 
 For comprehensive documentation and support, [check out our documentation site](http://docs.honeybadger.io/lib/javascript/index.html).
 
+## Subresource Integrity (SRI)
+
+The [release notes](https://github.com/honeybadger-io/honeybadger-js/releases?q=%22%40honeybadger-io%2Fjs%22) list exact-version *js.honeybadger.io* URLs and their SRI hashes. Don't use them with `integrity` in production yet: browsers block the script unless the CDN sends an `Access-Control-Allow-Origin` header, and it doesn't on every response. See [docs#958](https://github.com/honeybadger-io/docs/issues/958) for usage and status.
+
 ## Development
 
 ### Bundling and types
@@ -67,6 +71,13 @@ tests on and unfortunately we don't have full control over this.
 This package comes with a `postpublish` script (`scripts/release-cdn.sh`) 
 which is executed every time a new version is released to NPM.
 The script publishes to our *js.honeybadger.io* CDN (hosted on AWS via S3/CloudFront).
+It replaces the files at the floating path (`/vX.Y/`, or `/vX.Y-beta/` for a prerelease),
+then uploads the same files to the exact-version path (`/vX.Y.Z/`, or `/vX.Y.Z-beta.N/`).
+It never replaces a file at an exact-version path: a re-run adds only the missing files,
+and uploads nothing there and fails if an existing file differs from the local build.
+
+The release workflow then runs `scripts/publish-sri.sh`, which adds the SRI hashes of the
+published files to the GitHub release notes.
 
 For the CDN release, make sure you have the following environment variable
 available in your shell:
@@ -80,6 +91,7 @@ AWS credentials are read from *~/.aws/credentials*, using the default profile.
 
 If the CDN release fails for some reason (bad AWS credentials, for instance),
 re-run the release manually with by executing the script `npm run postpublish`.
+Then run `./scripts/publish-sri.sh` (it needs the [GitHub CLI](https://cli.github.com/)) to publish the SRI hashes.
 
 
 ---

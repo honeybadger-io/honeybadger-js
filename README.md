@@ -109,8 +109,10 @@ The same workflow can also be run manually (*Run workflow*) with a `mode` input,
 | Mode | What it does |
 | --- | --- |
 | `full` (default) | Runs CI, then `pnpm run release`: bumps versions, generates changelogs, publishes to NPM, uploads to the CDN and creates the GitHub release. This is what a push to `master` runs. |
-| `npm` | Re-publishes the versions already committed to `master` (`lerna publish from-package`), skipping CI. Use when versioning and the GitHub release succeeded but NPM publishing failed. The `@honeybadger-io/js` `postpublish` script runs as part of it, so the CDN is updated too. |
-| `cdn` | Re-uploads the `packages/js` browser bundle to the CDN only, skipping CI. Use when NPM publishing succeeded but the CDN upload failed. |
+| `npm` | Re-publishes the versions already committed to `master` (`lerna publish from-package`), skipping CI. Use when versioning and the GitHub release succeeded but NPM publishing failed. The `@honeybadger-io/js` `postpublish` script runs as part of it, so the CDN is updated too, unless NPM already has that `@honeybadger-io/js` version; in that case, also run `cdn` if the CDN upload failed. |
+| `cdn` | Re-uploads the `packages/js` browser bundle to the CDN only, skipping CI. Use when NPM publishing succeeded but the CDN upload or the SRI hashes failed. Files at an exact-version path are never replaced. |
+
+In every mode, the last step adds the SRI hashes of the CDN files to the `@honeybadger-io/js` release notes (`packages/js/scripts/publish-sri.sh`).
 
 > [!NOTE]
 > All three modes live in a single workflow file on purpose. NPM Trusted Publishing binds to a workflow *filename* and is configured per package, so running a fallback from a separate workflow file would mean switching the Trusted Publisher on every package and switching it back afterwards. With one file, the fallback modes need no NPM-side changes.
@@ -144,6 +146,8 @@ Therefore, a manual release is required:
 > export AWS_ACCESS_KEY_ID=aws-access-key-id
 > export AWS_SECRET_ACCESS_KEY=aws-secret-access-key
 > ```
+>
+> After it finishes, run `./scripts/publish-sri.sh` from `packages/js` with the same variables and a logged-in [GitHub CLI](https://cli.github.com/), to add the SRI hashes to the release notes.
 
 ## License
 
